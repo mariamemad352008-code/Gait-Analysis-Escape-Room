@@ -30,7 +30,7 @@
    team the countdown simply restarts.
    ========================================================== */
 (() => {
-  const BROKER = "wss://broker.emqx.io:8084/mqtt";
+  const BROKER = "wss://broker.hivemq.com:8884/mqtt";
   const LIB = "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";
   const ROOM = "lockedlab-aiu/room/";
   const BEAT_MS = 1000;
