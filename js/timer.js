@@ -2,7 +2,9 @@
    timer.js - The 20-minute global countdown
    ----------------------------------------------------------
    Used by app.js:
-     Timer.start(onExpire)  -> starts the countdown at 20:00
+     Timer.start(onExpire, endAtMs) -> starts the countdown at 20:00,
+                                       or counts down to endAtMs when a
+                                       multi-team game shares one start
      Timer.stop()           -> stops it (time left is kept)
      Timer.reset()          -> sets the display back to 20:00
    The timer is NOT reset between rooms. It only starts once,
@@ -20,12 +22,22 @@ const Timer = {
   onExpire: null,
   running: false,
 
-  /* Start the countdown from the full 20 minutes */
-  start(onExpire) {
+  /* Start the countdown from the full 20 minutes, or from a shared
+     end time when several teams must finish together. */
+  start(onExpire, endAtMs) {
     this.stop();                         // make sure no old timer is running
     this.onExpire = onExpire;
-    this.secondsLeft = this.DURATION_SECONDS;
-    this.endTime = Date.now() + this.DURATION_SECONDS * 1000;
+    const now = Date.now();
+    if (endAtMs && endAtMs > now) {
+      this.endTime = endAtMs;
+      this.secondsLeft = Math.ceil((endAtMs - now) / 1000);
+    } else if (endAtMs) {
+      this.endTime = now + 1000;         // shared clock already ran out
+      this.secondsLeft = 1;
+    } else {
+      this.secondsLeft = this.DURATION_SECONDS;
+      this.endTime = now + this.DURATION_SECONDS * 1000;
+    }
     this.running = true;
 
     this.render();

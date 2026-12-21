@@ -117,15 +117,16 @@ const Game = {
   },
 
   /* Called by team.js after a valid team name is entered.
-     The 20-minute timer starts HERE. */
-  startMission(teamName) {
+     The 20-minute timer starts HERE. In a multi-team game the
+     host passes the shared end time so every team finishes together. */
+  startMission(teamName, endAtMs) {
     this.state = this.freshState();
     this.state.status = "mission";
     this.state.teamName = teamName;
     this.busy = false;
 
     this.showHUD(true);
-    Timer.start(() => this.gameOver("time"));
+    Timer.start(() => this.gameOver("time"), endAtMs);
     this.loadRoom(1);
   },
 
