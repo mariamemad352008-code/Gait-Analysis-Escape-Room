@@ -47,7 +47,11 @@
         <h1 class="game-title">The Locked Lab</h1>
         <h2 class="game-subtitle">Gait Analysis Escape Room</h2>
         <p class="welcome-tagline">Five rooms. Twenty minutes. One patient depending on you.</p>
-        <button id="btn-start" class="btn btn-primary btn-large">Start</button>
+        <div class="mode-buttons">
+          <button id="btn-start" class="btn btn-primary btn-large">Play alone</button>
+          <button id="btn-teams" class="btn btn-large mp-secondary">Play as teams</button>
+        </div>
+        <p class="mode-note">Play alone: one team on this device, no internet needed. Play as teams: every team opens this same page and types a team name; several devices can use the same team name, and the game starts for all of them at the same moment.</p>
       </div>
     </section>
 
@@ -119,6 +123,20 @@
         <p id="team-error" class="error-text hidden">Please enter a team name.</p>
 
         <button id="btn-start-mission" class="btn btn-primary btn-large">Start Mission</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN: TEAMS GAME ============ -->
+    <section id="screen-teams" class="screen">
+      <div class="team-content">
+        <h2>Teams game</h2>
+        <p>Everyone opens this same page and types a team name. Two to five teams; several devices can use the same team name and play as one team. The game starts for all of them at the same moment.</p>
+
+        <label for="teams-name" class="field-label">Team name</label>
+        <input id="teams-name" type="text" maxlength="30" placeholder="Enter your team name" autocomplete="off">
+        <p id="teams-error" class="error-text hidden">Please enter a team name.</p>
+
+        <button id="btn-teams-join" class="btn btn-primary btn-large">Join the teams game</button>
       </div>
     </section>
 
