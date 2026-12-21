@@ -387,7 +387,7 @@
 
     // Team screen: add the PIN box
     const input = make("input");
-    input.id = "mp-pin"; input.maxLength = 4; input.inputMode = "numeric";
+    input.id = "mp-pin"; input.type = "text"; input.maxLength = 4; input.inputMode = "numeric";
     input.placeholder = "Game PIN"; input.autocomplete = "off";
     input.value = params.get("game") || "";
     $("btn-start-mission").before(input);
