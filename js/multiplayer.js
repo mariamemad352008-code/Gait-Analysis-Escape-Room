@@ -33,6 +33,8 @@
   const HOST_WAIT_MS = 5000;   // how long a joining team listens for the host
   const START_LEAD_MS = 0;     // the shared clock starts the moment the host clicks
   const DURATION_MS = 20 * 60 * 1000;
+  const MIN_TEAMS = 2;         // the host cannot start with fewer teams
+  const MAX_TEAMS = 5;         // the sixth team is refused
   const SESSION_KEY = "lockedlab-mp-session";
 
   const params = new URLSearchParams(location.search);
@@ -157,11 +159,20 @@
     });
 
     const count = $("mp-count");
-    if (count) count.textContent = list.length + (list.length === 1 ? " team in" : " teams in");
+    if (count) {
+      const n = list.length;
+      const short = MIN_TEAMS - n;
+      let text = n + (n === 1 ? " team in" : " teams in");
+      if (started) text += " - the game has started";
+      else if (short > 0) text += " - " + short + (short === 1 ? " more team" : " more teams") + " needed to start";
+      else if (n >= MAX_TEAMS) text += " - full (" + MAX_TEAMS + " teams maximum)";
+      else text += " - ready to start";
+      count.textContent = text;
+    }
 
     const start = $("mp-host-start");
     if (start) {
-      start.disabled = started || list.length === 0;
+      start.disabled = started || list.length < MIN_TEAMS;
       start.textContent = started
         ? "Game started"
         : "Start for all " + list.length + " team(s)";
@@ -228,6 +239,10 @@
     const deadline = Date.now() + HOST_WAIT_MS;
     while (!hostSeen && Date.now() < deadline) await new Promise(r => setTimeout(r, 150));
     if (!hostSeen) return failJoin("No game found with this PIN. Check it with your host.");
+
+    if (roster().length >= MAX_TEAMS) {
+      return failJoin("This game is full, " + MAX_TEAMS + " teams maximum.");
+    }
 
     const lower = name.toLowerCase();
     if (roster().some(t => t.name.toLowerCase() === lower)) {
