@@ -449,13 +449,28 @@
       return startOriginal(teamName, endAtMs);
     };
 
+    // Both modes start with the intro story. When the story ends it calls
+    // Game.showTeamCreation(); in teams mode that opens the name screen.
+    const showTeamCreationOriginal = Game.showTeamCreation.bind(Game);
+    Game.showTeamCreation = function () {
+      if (mode === "teams") {
+        Game.state.status = "teams";
+        Game.showScreen("teams");
+        const input = $("teams-name");
+        if (input) input.focus();
+        return;
+      }
+      return showTeamCreationOriginal();
+    };
+
+    const soloBtn = $("btn-start");
+    if (soloBtn) soloBtn.addEventListener("click", () => { mode = "single"; });
+
     const teamsBtn = $("btn-teams");
     if (teamsBtn) {
       teamsBtn.addEventListener("click", () => {
         mode = "teams";
-        Game.showScreen("teams");
-        const input = $("teams-name");
-        if (input) input.focus();
+        Game.startStory();     // same intro story as solo, then the name screen
       });
     }
 
