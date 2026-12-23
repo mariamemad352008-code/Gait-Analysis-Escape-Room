@@ -23,11 +23,12 @@
    and lands in the team's current room with the time that is
    left.
 
-   The room opens when the first player arrives. A 90-second
-   countdown runs; if two or more different teams are in when it
-   ends, the game starts for everyone at that same instant, and
-   it also starts early once five teams are in. With only one
-   team the countdown simply restarts.
+   The room opens when the first player arrives. Two different
+   teams are all it needs: as soon as the second team is in, the
+   round starts for everyone at the same instant. One team on
+   its own keeps waiting. A team that arrives after the round has
+   started still plays - it lands in Room 1 with the time that is
+   left on the shared clock and shows up on the leaderboard.
    ========================================================== */
 (() => {
   const BROKER = "wss://broker.hivemq.com:8884/mqtt";
@@ -37,8 +38,7 @@
   const STALE_MS = 6000;
   const MIN_TEAMS = 2;
   const MAX_TEAMS = 5;
-  const COUNTDOWN_MS = 90 * 1000;
-  const START_LEAD_MS = 1500;
+  const START_LEAD_MS = 1500;   // a moment for both devices to render
   const DURATION_MS = 20 * 60 * 1000;
   const SESSION_KEY = "lockedlab-teams";
 
@@ -192,11 +192,6 @@
     return Object.values(byTeam);
   }
 
-  const clock = ms => {
-    const s = Math.max(0, Math.floor(ms / 1000));
-    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-  };
-
   function render() {
     const list = teamsNow();
     list.forEach(t => {
@@ -227,14 +222,11 @@
     const count = $("mp-count");
     if (count) {
       const n = list.length;
-      let text = "Waiting for teams (" + n + "/" + MAX_TEAMS + ")";
+      let text;
       if (room.startAt) text = n + (n === 1 ? " team" : " teams") + " in - starting...";
-      else if (n >= MAX_TEAMS) text += " - room full, starting now";
-      else if (n >= MIN_TEAMS && room.openedAt) text += " - starts in " + clock(room.openedAt + COUNTDOWN_MS - Date.now());
-      else if (room.openedAt) {
-        text += " - " + clock(room.openedAt + COUNTDOWN_MS - Date.now()) +
-                " left, needs " + (MIN_TEAMS - n) + " more team" + (MIN_TEAMS - n === 1 ? "" : "s");
-      }
+      else if (n === 0) text = "Waiting for teams (0/" + MAX_TEAMS + ")";
+      else if (n < MIN_TEAMS) text = "1 team in - waiting for a second team to start (" + MIN_TEAMS + " needed, " + MAX_TEAMS + " maximum).";
+      else text = n + " teams in - starting...";
       count.textContent = text;
     }
   }
@@ -255,17 +247,19 @@
     beat();
   }
 
-  /* ---------- when does the round start? ---------- */
+  /* ---------- when does the round start? ----------
+     Two different teams are all the room needs. The second team
+     arriving is the signal: one short lead so both devices have
+     drawn the waiting room, then the round starts for everyone.
+     One team alone never starts - it keeps waiting for a second. */
   function checkSchedule() {
     if (!me || !connected || me.startedAt) return;
-    const now = Date.now();
     const n = teamsNow().length;
 
-    if (!room.startAt && n >= MAX_TEAMS) { room.startAt = now + START_LEAD_MS; beat(); render(); }
-    if (!room.startAt && room.openedAt && now >= room.openedAt + COUNTDOWN_MS) {
-      if (n >= MIN_TEAMS) room.startAt = room.openedAt + COUNTDOWN_MS;
-      else { room.round += 1; room.openedAt = now; say("Not enough teams yet - the 90 seconds start again."); }
-      beat(); render();
+    if (!room.startAt && n >= MIN_TEAMS) {
+      room.startAt = Date.now() + START_LEAD_MS;
+      beat();
+      render();
     }
     if (room.startAt) scheduleBegin();
   }
@@ -400,7 +394,7 @@
   function showLobby() {
     const t = $("mp-title");
     if (t) t.textContent = "Waiting room";
-    say("The game starts for every team at the same moment.");
+    say("The round starts as soon as two teams are in. A team that joins later still plays, from Room 1 with the time that is left.");
     Game.state.status = "lobby";
     Game.showScreen("lobby");
   }
